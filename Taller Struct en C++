@@ -1,0 +1,307 @@
+1. Struct con constructores y valores por defecto:
+
+• Objetivo: usar inicializadores de miembros y constructores en struct.
+• Enunciado: Diseña struct Producto { std::string nombre; double precio; int stock; } con:
+o. valores por defecto: precio=0.0, stock=0
+o. un constructor que acepte nombre y opcionalmente precio y stock.
+o. Crea 3 productos con distintas formas de construcción e imprímelos.
+o. Pistas: inicializadores en-línea y constructor con parámetros con valor por defecto.
+o. Éxito: compila; imprime los tres con valores correctos.
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Se define estructura para representar un producto
+struct Producto {
+    string nombre;
+    double precio = 0.0;
+    int stock = 0;
+
+// Se crea constructor con parámetros por defecto
+    Producto(string n, double p = 0.0, int s = 0) : nombre(n), precio(p), stock(s) {}
+    
+// Método para imprimir
+    void imprimir() const {
+        cout << "Nombre: " << nombre << ", Precio: " << precio << ", Stock: " << stock << endl;
+    }
+};
+
+// Se prueba la estructura y el constructor
+int main() {
+    Producto p1("Aguacate");                    
+    Producto p2("Cebolla", 1.3);                  
+    Producto p3("Limon", 2.2, 15);               
+// se imprimen los productos
+    p1.imprimir();
+    p2.imprimir();
+    p3.imprimir();
+
+    return 0;
+}
+
+
+
+2. Métodos const y validación:
+
+• Objetivo: separar lógica de lectura de estado y validación.
+• Enunciado: En Producto, agrega:
+o. bool disponible() const (stock > 0)
+o. bool esValido() const (precio >= 0 y nombre no vacío)
+Crea un vector de productos y filtra los no válidos.
+Pistas: marca métodos que no modifican como const; usa std::remove_if.
+Éxito: solo quedan válidos y disponibles los correctos.
+
+#include <iostream>
+#include <string>
+#include <vector>
+#include <algorithm>
+
+// Se crea función para validar cadenas no vacías
+bool esCadenaValida(const std::string& s) {
+    return !s.empty();
+}
+// Se define estructura para representar un producto
+struct Producto {
+    std::string nombre;
+    double precio = 0.0;
+    int stock = 0;
+
+    Producto(std::string n, double p = 0.0, int s = 0) : nombre(n), precio(p), stock(s) {}
+
+    bool disponible() const {
+        return stock > 0;
+    }
+
+    bool esValido() const {
+        return precio >= 0 && esCadenaValida(nombre);
+    }
+
+    void imprimir() const {
+        std::cout << "Nombre: " << nombre << ", Precio: " << precio << ", Stock: " << stock << std::endl;
+    }
+};
+// Se prueba la estructura y el constructor
+int main() {
+    std::vector<Producto> productos = {
+        {"Aguacate", 1.5, 10},
+        {"", 3.8, 5},
+        {"Cebolla", -2.0, 3},
+        {"Limon", 2.2, 0}
+    };
+
+    // Se filtran y muestran solo productos válidos y disponibles
+    productos.erase(remove_if(productos.begin(), productos.end(),
+        [](const Producto& p) { return !p.esValido() || !p.disponible(); }),
+        productos.end());
+
+    for (const auto& p : productos) {
+        p.imprimir();
+    }
+
+    return 0;
+}
+
+
+
+
+3. Operadores == y < para ordenar y buscar:
+
+• Objetivo: sobrecargar operadores para colecciones.
+• Enunciado: Implementa operator== por nombre (ignora mayúsculas/minúsculas) y operator < por precio ascendente; si precio igual, por nombre.
+Ordena un std::vector<Producto> y busca uno por igualdad con std::find.
+Pistas: std::tolower/transform; cuidado con locales.
+Éxito: el orden coincide con la regla; la búsqueda encuentra equivalentes por nombre.
+
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <string>
+#include <cctype>
+#include <locale>
+// Se define estructura para representar un producto
+struct Producto {
+    std::string nombre;
+    double precio;
+
+    // Se sobrecarga del operador == para comparar nombres ignorando mayúsculas/minúsculas
+    bool operator==(const Producto& otro) const {
+        if (nombre.size() != otro.nombre.size()) return false;
+        return std::equal(nombre.begin(), nombre.end(), otro.nombre.begin(), otro.nombre.end(),
+            [](char a, char b) {
+                return std::tolower(a, std::locale()) == std::tolower(b, std::locale());
+            });
+    }
+
+    // Sobrecarga del operador < para ordenar por precio ascendente y luego por nombre
+    bool operator<(const Producto& otro) const {
+        if (precio != otro.precio) return precio < otro.precio;
+        return nombre < otro.nombre;
+    }
+};
+// Se prueba la estructura, la sobrecarga de operadores, y las funciones de ordenamiento y búsqueda
+int main() {
+    std::vector<Producto> productos = {
+        {"Manzana", 1.5},
+        {"Pera", 1.2},
+        {"manzana", 1.5},
+        {"Banana", 0.8},
+        {"Durazno", 1.2}
+    };
+
+    // Ordenar los productos
+    std::sort(productos.begin(), productos.end());
+
+    std::cout << "Productos ordenados:\n";
+    for (const auto& p : productos) {
+        std::cout << p.nombre << " - " << p.precio << "\n";
+    }
+
+    // Buscar un producto por nombre (ignorar mayúsculas/minúsculas)
+    Producto buscado = {"MANZANA", 0.0}; // El precio no importa para la búsqueda
+    auto it = std::find(productos.begin(), productos.end(), buscado);
+
+    if (it != productos.end()) {
+        std::cout << "Producto encontrado: " << it->nombre << " - " << it->precio << "\n";
+    } else {
+        std::cout << "Producto no encontrado\n";
+    }
+
+    return 0;
+}
+
+
+
+
+4. Crea una estructura para representar un polinomio
+
+// Se crea estructura para representar un polinomio
+struct Polinomio {
+   // Grado del polinomio
+    int grado; 
+   // Coeficientes del polinomio (máximo 100 términos)
+    float coeficientes[100]; 
+   // Exponentes correspondientes a los coeficientes
+    int exponentes[100]; 
+};
+
+
+
+5. Implementa un sistema de inventario más complejo
+
+#include <cstring>
+#include <iostream>
+using namespace std;
+// Estructura para representar un producto en el inventario
+struct Producto {
+    int id;
+    char nombre[50];
+    int cantidad;
+    float precio;
+};
+
+// Función para agregar un producto al inventario
+void agregarProducto(Producto inventario[], int &numProductos, int id, const char nombre[], int cantidad, float precio) {
+    inventario[numProductos].id = id;
+    strcpy(inventario[numProductos].nombre, nombre);
+    inventario[numProductos].cantidad = cantidad;
+    inventario[numProductos].precio = precio;
+    numProductos++;
+}
+
+// Función para buscar un producto por ID
+int buscarProducto(Producto inventario[], int numProductos, int id) {
+    for (int i = 0; i < numProductos; i++) {
+        if (inventario[i].id == id) {
+            return i; 
+        }
+    }
+    return -1;
+}
+
+// Función para eliminar un producto del inventario
+void eliminarProducto(Producto inventario[], int &numProductos, int id) {
+    int indice = buscarProducto(inventario, numProductos, id);
+    if (indice != -1) {
+        for (int i = indice; i < numProductos - 1; i++) {
+            inventario[i] = inventario[i + 1];
+        }
+        numProductos--;
+    }
+}
+
+
+
+
+6. Desarrolla una estructura para representar una fracción
+
+#include <stdexcept>
+#include <algorithm>
+
+// Estructura para representar una fracción
+struct Fraccion {
+    int numerador;
+    int denominador; 
+    // Se crea constructor con validación
+    Fraccion(int num = 0, int den = 1) : numerador(num), denominador(den) {
+        if (den == 0) {
+            throw std::invalid_argument("El denominador no puede ser cero.");
+        }
+    }
+
+    // Método para simplificar la fracción
+    void simplificar() {
+        int gcd = std::__gcd(numerador, denominador);
+        numerador /= gcd;
+        denominador /= gcd;
+        if (denominador < 0) { 
+            numerador = -numerador;
+            denominador = -denominador;
+        }
+    }
+};
+
+
+
+
+
+7. Crea un sistema de gestión de contactos
+
+#include <cstring>
+
+// Estructura para representar un contacto
+struct Contacto {
+    int id;
+    char nombre[50];
+    char telefono[15];
+    char email[50];
+};
+
+// Función para agregar un contacto
+void agregarContacto(Contacto contactos[], int &numContactos, int id, const char nombre[], const char telefono[], const char email[]) {
+    contactos[numContactos].id = id;
+    strcpy(contactos[numContactos].nombre, nombre);
+    strcpy(contactos[numContactos].telefono, telefono);
+    strcpy(contactos[numContactos].email, email);
+    numContactos++;
+}
+
+// Función para buscar un contacto por ID
+int buscarContacto(Contacto contactos[], int numContactos, int id) {
+    for (int i = 0; i < numContactos; i++) {
+        if (contactos[i].id == id) {
+            return i;
+        }
+    }
+    return -1; 
+}
+// Función para eliminar un contacto
+void eliminarContacto(Contacto contactos[], int &numContactos, int id) {
+    int indice = buscarContacto(contactos, numContactos, id);
+    if (indice != -1) {
+        for (int i = indice; i < numContactos - 1; i++) {
+            contactos[i] = contactos[i + 1];
+        }
+        numContactos--;
+    }
+}
